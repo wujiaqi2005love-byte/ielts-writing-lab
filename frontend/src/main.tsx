@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, ArrowRight, ClipboardPaste, Image as ImageIcon, MapPin, BookOpen, ChartNoAxesColumn, Check, ChevronRight, Clock3, Download, FileImage, FlaskConical, Globe2, History, House, Library, Menu, PenLine, Settings2, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ClipboardPaste, Image as ImageIcon, MapPin, BookOpen, ChartNoAxesColumn, Check, ChevronRight, Clock3, Download, FileImage, FlaskConical, Globe2, History, Layers3, House, Library, Menu, PenLine, Settings2, Sparkles, X } from 'lucide-react'
 import { api, asImage, clock, defaults, draftKey, readLocal, readSettings, settingsKey, tasks, wordCount, type Draft, type GradeRecord, type HistoryItem, type LessonRecord, type Mode, type Report, type Settings, type Task, type Transcription } from './model'
 import { GradeView, List, Panel } from './reports'
 import { LessonView } from './lesson-report'
@@ -8,6 +8,9 @@ import { BackgroundPicker, backgroundStyle, getBackground, readAppearance } from
 import { ProviderSettings } from './providers'
 import { GoalPicker } from './goal-picker'
 import { UsagePanel } from './usage-panel'
+import { Materials, type MaterialsTab } from './materials'
+import { GuidedWriting } from './guided-writing'
+import { fromWorkspace } from './writing-structures'
 import { MemoryView, type MemoryProfile } from './memory'
 import './style.css'
 
@@ -17,9 +20,11 @@ const navigation = [
   { id: 'home', title: '学习首页', icon: House },
   { id: 'lesson', title: '范文精讲', icon: BookOpen },
   { id: 'writing', title: '写作工作台', icon: PenLine },
+  { id: 'guided', title: '结构写作', icon: Layers3 },
   { id: 'grade', title: '批改报告', icon: ChartNoAxesColumn },
   { id: 'history', title: '学习记录', icon: History },
   { id: 'errors', title: '学习记忆', icon: Library },
+  { id: 'materials', title: '素材库', icon: Library },
   { id: 'lab', title: '实验室', icon: Globe2 },
   { id: 'settings', title: '模型设置', icon: Settings2 },
 ] as const
@@ -112,6 +117,7 @@ function ImageInput({ label, files, onChange }: { label: string; files: File[]; 
 function App() {
   const { draft: d, update, ready, status } = useDraft()
   const [page, setPage] = useState<Page>('home')
+  const [materialsTab, setMaterialsTab] = useState<MaterialsTab>('library')
   const [settingsTab, setSettingsTab] = useState<'providers' | 'usage'>('providers')
   const [appearance, setAppearance] = useState(readAppearance)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
@@ -140,6 +146,7 @@ function App() {
   }
 
   function go(next: Page) {
+    if (next === 'materials') setMaterialsTab('library')
     setPage(next)
     setMessage(null)
     setNavOpen(false)
@@ -389,7 +396,13 @@ function App() {
           }}/>}
         </>}
         {page === 'writing' && <>
-          <Title page="写作工作台" subtitle="草稿自动保存，写完后提交批改。"><button className="button secondary" onClick={() => loadSample(true)}>载入示例草稿</button></Title>
+          <Title page="写作工作台" subtitle="草稿自动保存，写完后提交批改。"><div className="writing-title-actions">
+            {d.mode !== 'exam' && <>
+              <button className="button primary" onClick={() => go('guided')}><Layers3 size={16}/> 结构写作</button>
+              <button className="button secondary" onClick={() => {go('materials'); setMaterialsTab('find')}}><BookOpen size={16}/> 找新闻素材</button>
+            </>}
+            <button className="button secondary" onClick={() => loadSample(true)}>载入示例草稿</button>
+          </div></Title>
           <Panel title="写作设置">{questionFields}
             <div className="editor-bar"><div className="tabs" aria-label="写作模式">{Object.entries(modes).map(([value, label]) => <button key={value} aria-pressed={d.mode === value}
               className={d.mode === value ? 'selected' : ''} onClick={() => patch({ mode: value as Mode, deadline: null, paused_seconds: null })}>{label}</button>)}</div>
@@ -421,6 +434,19 @@ function App() {
         {page === 'history' && <><Title page="学习记录" subtitle="打开过往的精讲与批改，查看当时提交的原文。"/><Panel title="全部报告">{recordRows(history)}</Panel></>}
         {page === 'errors' && <><Title page="学习记忆" subtitle="查看哪些错误在不同作文中反复出现，并用自己的原句复练。"/>
           {memory && <MemoryView profile={memory} onOpenReport={openRecord}/>}</>}
+        {page === 'guided' && <GuidedWriting draft={d.guided ?? fromWorkspace(d)} workspace={d}
+          status={status} settings={settings} busy={Boolean(busy)} run={run} onChange={guided => patch({ guided })}
+          onSettings={() => {setSettingsTab('providers'); go('settings')}}
+          onSend={(guided, essay) => {
+            if (essay.length > 30000) {setMessage({ text: '全文超过工作台长度上限，可以先导出或精简。', error: true }); return}
+            if (d.essay.trim() && d.essay !== essay && !window.confirm('把结构稿送到工作台会替换那里现有的作文。结构稿仍会保存在这里。继续吗？')) return
+            patch({ guided, task: guided.task, question: guided.question, chart: guided.chart, essay,
+              mode: d.mode === 'exam' ? 'practice' : d.mode, deadline: null, paused_seconds: null })
+            go('writing')
+            setMessage({ text: '结构稿已送到写作工作台。' })
+          }}/>}
+        {page === 'materials' && <Materials key={materialsTab} initialTab={materialsTab} task={d.task} question={d.question}
+          settings={settings} demo={d.demo} run={run} onSettings={() => {setSettingsTab('providers'); go('settings')}}/>}
         {page === 'lab' && <Suspense fallback={<p className="notice" role="status">正在加载世界地图…</p>}>
           <NewsLab settings={settings} onSettings={() => {setSettingsTab('providers'); go('settings')}}/>
         </Suspense>}

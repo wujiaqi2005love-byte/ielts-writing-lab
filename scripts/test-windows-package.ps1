@@ -43,7 +43,12 @@ try {
     if ($lesson.report.sentences.Count -ne 12 -or !(Test-Path -LiteralPath $env:IELTS_DB -PathType Leaf)) {
         throw 'The packaged demo and database did not pass verification.'
     }
-    Write-Host 'Verified extracted executable, frontend, demo lesson, SQLite and ZIP checksum.'
+    $prompt = Join-Path (Split-Path $exe -Parent) '_internal/prompts/guided_writing.txt'
+    $schema = Invoke-RestMethod "$base/openapi.json" -TimeoutSec 5
+    if (!$schema.paths.'/api/guided/hints'.post -or !(Test-Path -LiteralPath $prompt -PathType Leaf)) {
+        throw 'The packaged guided writing feature is missing.'
+    }
+    Write-Host 'Verified extracted executable, frontend, guided writing, demo lesson, SQLite and ZIP checksum.'
 } finally {
     if (!$process.HasExited) { Stop-Process -Id $process.Id }
 }

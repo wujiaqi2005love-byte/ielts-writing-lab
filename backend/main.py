@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse, FileResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
-from . import ai, demo, memory, news, speech, storage, usage
+from . import ai, demo, guided, materials, memory, news, speech, storage, usage
 from .schemas import Draft, Grade, GradeInput, Lesson, LessonInput, ModelConfig, ModelConnection, Recognize, Transcription
 
 DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
@@ -89,6 +89,44 @@ def learning_memory():
 @app.post("/api/models")
 async def discover_models(config: ModelConnection):
     return {"models": await ai.list_models(config)}
+
+
+@app.post("/api/guided/hints")
+async def guided_hints(payload: guided.HintRequest):
+    return await guided.hints(payload)
+
+
+@app.get("/api/materials")
+def list_materials():
+    return {"items": storage.list_materials()}
+
+
+@app.get("/api/materials/demo")
+def demo_material():
+    return materials.sample()
+
+
+@app.post("/api/materials/discover")
+async def discover_materials(payload: materials.SearchRequest):
+    return await materials.discover(payload)
+
+
+@app.post("/api/materials/analyze")
+async def analyze_material(payload: materials.AnalyzeRequest):
+    return await materials.analyze(payload)
+
+
+@app.post("/api/materials")
+def save_material(payload: materials.Card):
+    return materials.save(payload)
+
+
+@app.put("/api/materials/{material_id}")
+def categorize_material(material_id: int, payload: materials.Filing):
+    item = storage.file_material(material_id, payload.model_dump_json())
+    if item is None:
+        raise HTTPException(404, "这条素材不存在。")
+    return item
 
 
 @app.get("/api/news")

@@ -59,7 +59,7 @@ def host_allowed(host, domain):
     return host == domain or host.endswith("." + domain)
 
 
-def parse_feed(raw, publisher="", now=None):
+def parse_feed(raw, publisher="", now=None, window=WINDOW):
     now = now or datetime.now(UTC)
     if b"<!DOCTYPE" in raw.upper():
         return []
@@ -76,7 +76,7 @@ def parse_feed(raw, publisher="", now=None):
             domain = urlsplit(source.get("url", "")).hostname if source is not None else url.hostname
         except (ValueError, OverflowError):
             continue
-        if (not now - WINDOW <= published <= now + timedelta(minutes=15) or url.scheme != "https"
+        if (not now - window <= published <= now + timedelta(minutes=15) or url.scheme != "https"
                 or url.username or url.password or not url.hostname):
             continue
         label = next((name for host, name in PUBLISHERS.items() if host_allowed(domain or "", host)), "")
@@ -99,7 +99,7 @@ def parse_feed(raw, publisher="", now=None):
     return items
 
 
-async def read_feed(client, url, *, publisher="", params=None):
+async def read_feed(client, url, *, publisher="", params=None, window=WINDOW):
     async with client.stream("GET", url, params=params) as response:
         response.raise_for_status()
         data = bytearray()
@@ -107,7 +107,7 @@ async def read_feed(client, url, *, publisher="", params=None):
             data.extend(chunk)
             if len(data) > 2_000_000:
                 raise ValueError("RSS response exceeded size limit")
-    return parse_feed(bytes(data), publisher)
+    return parse_feed(bytes(data), publisher, window=window)
 
 
 def unique(items):
@@ -152,6 +152,55 @@ async def stories(code: str, name: str, fresh: bool = False):
     if result or isinstance(found[0], list):
         CACHE[cache_key] = (time.monotonic(), result)
     return result
+
+
+TOPIC_FEEDS = {
+    "education": ("https://feeds.bbci.co.uk/news/education/rss.xml", "https://www.theguardian.com/education/rss"),
+    "technology": ("https://feeds.bbci.co.uk/news/technology/rss.xml", "https://www.theguardian.com/technology/rss"),
+    "environment": ("https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", "https://www.theguardian.com/environment/rss"),
+    "health": ("https://feeds.bbci.co.uk/news/health/rss.xml", "https://www.theguardian.com/society/health/rss"),
+    "economy": ("https://feeds.bbci.co.uk/news/business/rss.xml", "https://www.theguardian.com/business/economics/rss"),
+    "cities": ("https://www.theguardian.com/uk/transport/rss", "https://www.theguardian.com/society/housing/rss"),
+    "culture": ("https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml", "https://www.theguardian.com/culture/rss"),
+}
+TERM_STOP = {"the", "and", "for", "from", "to", "in", "on", "how", "with", "your", "are", "of"}
+
+
+async def topic_stories(terms, category=None):
+    from . import article_source
+
+    publishers = " OR ".join("site:" + domain for domain in PUBLISHERS)
+    async with httpx.AsyncClient(timeout=9, follow_redirects=True, headers={"User-Agent": "IELTSWritingLab/0.1 (local RSS reader)"}) as client:
+        # Search broadly as well as by phrase: exact matching can miss a topic
+        # reported under different wording. Relevance still determines result order.
+        queries = list(dict.fromkeys([*terms, *(f'"{term}"' for term in terms if " " in term)]))
+        jobs = [read_feed(client, "https://news.google.com/rss/search", params={
+            "q": f'{query} when:30d ({publishers})', "hl": "en-US", "gl": "US", "ceid": "US:en",
+        }, window=timedelta(days=30)) for query in queries]
+        sources = TOPIC_FEEDS.get(category, ()) + ("https://feeds.bbci.co.uk/news/world/rss.xml",)
+        jobs.extend(read_feed(client, url, publisher="direct", window=timedelta(days=30)) for url in sources)
+        jobs.append(article_source.search_bbc_topics(client, terms[0]))
+        results = await asyncio.gather(*jobs, return_exceptions=True)
+    if not any(isinstance(result, list) for result in results):
+        raise HTTPException(502, "暂时无法连接新闻源，请稍后再试。")
+    term_sets = [set(re.findall(r"[a-z0-9]{2,}", term)) - TERM_STOP for term in terms]
+
+    def relevance(article):
+        title = article["title"].casefold()
+        headline = set(re.findall(r"[a-z0-9]{2,}", title))
+        whole = headline | set(re.findall(r"[a-z0-9]{2,}", article["snippet"].casefold()))
+        exact = any(re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", title) for term in terms)
+        overlap = max((len(whole & tokens) / len(tokens) for tokens in term_sets if tokens), default=0)
+        return (int(exact), overlap, urlsplit(article['url']).hostname != 'news.google.com', bool(article['snippet']))
+
+    found = [item for i, items in enumerate(results) if isinstance(items, list) for item in items
+             if i < len(queries) or relevance(item)[1] >= .67]
+    if not found and not any(isinstance(result, list) for result in results[:len(queries)]):
+        raise HTTPException(502, "新闻检索暂时不可用，请稍后重试。")
+    by_id = {article["id"]: article for article in found}
+    ranked = unique(by_id.values())
+    ranked.sort(key=relevance, reverse=True)
+    return ranked[:12]
 
 
 class SentencePair(BaseModel):

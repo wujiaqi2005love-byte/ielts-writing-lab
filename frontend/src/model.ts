@@ -6,6 +6,14 @@ export interface Source {
   chart: string
   target: number
 }
+export type GuidedLayout = 'opinion' | 'discussion' | 'tradeoffs' | 'solutions' | 'two_part' | 'chart' | 'letter'
+export interface GuidedDraft {
+  task: Task
+  question: string
+  chart: string
+  layout: GuidedLayout
+  slots: Record<string, string>
+}
 export interface Draft extends Source {
   reference: string
   essay: string
@@ -14,6 +22,7 @@ export interface Draft extends Source {
   deadline: number | null
   paused_seconds: number | null
   demo: boolean
+  guided?: GuidedDraft | null
 }
 export interface Settings {
   base_url: string

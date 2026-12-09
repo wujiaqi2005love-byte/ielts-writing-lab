@@ -139,6 +139,15 @@ class Grade(BaseModel):
         return self
 
 
+class GuidedDraft(BaseModel):
+    task: Task = "task2"
+    question: str = Field(default="", max_length=30000)
+    chart: str = Field(default="", max_length=20000)
+    layout: Literal["opinion", "discussion", "tradeoffs", "solutions", "two_part", "chart", "letter"] = "opinion"
+    slots: dict[Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{1,48}$")],
+                Annotated[str, StringConstraints(max_length=2400)]] = Field(default_factory=dict, max_length=35)
+
+
 class Draft(BaseModel):
     task: Task = "task2"
     question: str = Field(default="", max_length=30000)
@@ -151,3 +160,4 @@ class Draft(BaseModel):
     deadline: int | None = None
     paused_seconds: int | None = Field(default=None, ge=0, le=2400)
     demo: bool = True
+    guided: GuidedDraft | None = None

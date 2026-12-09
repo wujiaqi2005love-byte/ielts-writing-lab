@@ -46,6 +46,14 @@ Rotate, zoom, or search the globe and open current English news by country. The 
 
 In Model Settings, view a daily ledger and query supported account APIs. DeepSeek reports wallet balances. MiMo reports wallet balances and daily consumption or subscription credits. OpenRouter reports the current key's allowance and usage. The app shows returned costs when available and supports manually entered rates for local estimates. Coverage begins with this release.
 
+## Guided writing
+
+Open Guided Writing from the sidebar or writing studio and choose an essay, report, or letter structure. Choose a sentence starter, develop your own position, and request suggestions for individual fields using your configured model. Insert an example, preview the assembled text, export it, or send the autosaved draft to the studio for revision and grading.
+
+## Writing materials library
+
+Open Find News Materials from the Writing Studio to carry over the task type and prompt. Search recent mainstream English reporting by topic, then select a story to automatically read the publisher’s accessible article and generate a study card. If the public body cannot be retrieved, the card identifies the headline and available feed summary as its basis. Study cards include bilingual sentences, reusable expressions, reasoning and limitations. Save cards to local SQLite and organize them with categories, tags, and personal notes. The built-in example needs no API key.
+
 ## Data and scoring
 
 The API key is kept in page memory and cleared on reload. It travels to the local backend and then to the chosen provider as a request credential. The app does not store or log it. Model names and the endpoint can be kept in browser settings. A pending draft can temporarily remain in the browser until SQLite sync succeeds. Reports and source snapshots are stored in `data/lab.sqlite3`. Cloud providers receive the source material they need for inference.

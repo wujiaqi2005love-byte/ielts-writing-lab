@@ -41,6 +41,13 @@ def initialize():
                 cost_usd REAL
             );
             CREATE INDEX IF NOT EXISTS model_usage_date ON model_usage(happened_at);
+            CREATE TABLE IF NOT EXISTS materials (
+                id INTEGER PRIMARY KEY,
+                identity TEXT NOT NULL UNIQUE,
+                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                card TEXT NOT NULL,
+                filing TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS history (
                 id INTEGER PRIMARY KEY,
                 kind TEXT NOT NULL,
@@ -83,6 +90,28 @@ def real_grade_snapshots():
     with connection() as db:
         for row in db.execute("SELECT id,created_at,payload FROM history WHERE kind='grade' AND demo=0 ORDER BY id DESC"):
             yield {"id": row["id"], "created_at": row["created_at"]} | json.loads(row["payload"])
+
+
+def material_row(row):
+    return {"id": row["id"], "created_at": row["created_at"], "card": json.loads(row["card"]), "filing": json.loads(row["filing"])}
+
+
+def save_material(identity, card, filing):
+    with connection() as db:
+        db.execute("INSERT INTO materials(identity,card,filing) VALUES (?,?,?) ON CONFLICT(identity) DO NOTHING",
+                   (identity, card, filing))
+        return material_row(db.execute("SELECT * FROM materials WHERE identity=?", (identity,)).fetchone())
+
+
+def list_materials():
+    with connection() as db:
+        return [material_row(row) for row in db.execute("SELECT * FROM materials ORDER BY id DESC")]
+
+
+def file_material(material_id, filing):
+    with connection() as db:
+        row = db.execute("UPDATE materials SET filing=? WHERE id=? RETURNING *", (filing, material_id)).fetchone()
+        return material_row(row) if row else None
 
 
 def read_record(record_id):
