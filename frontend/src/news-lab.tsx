@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, AudioLines, Globe2, MapPin, Newspaper, RefreshCw, Search, Sparkles, Volume2, X } from 'lucide-react'
 import { api, type Settings } from './model'
+import { isPreviewMode } from './preview'
 import { Globe, regions, type Country } from './globe'
 
 interface Story {
@@ -158,6 +159,7 @@ function NewsReader({ story, settings, onClose, onSettings }: {
     finally { if (mounted.current) setPending('') }
   }
   function config() {
+    if (isPreviewMode() && (!settings.base_url || !settings.text_model.trim())) return null
     if (!settings.base_url || !settings.text_model.trim()) throw new Error('请先在模型设置应用文本模型。')
     return settings
   }
@@ -194,6 +196,7 @@ function NewsReader({ story, settings, onClose, onSettings }: {
   }
 
   async function synthesize() {
+    if (isPreviewMode()) throw new Error('网页预览环境暂不连接云端语音模型，可点击「浏览器朗读」直接试听英语发音，或下载桌面版配置语音接口。')
     if (!settings.speech_model?.trim()) throw new Error('请先在模型设置填写朗读模型。')
     if (en.length > 4000) throw new Error('模型朗读每次最多 4000 字符，可使用浏览器朗读或分段学习。')
     window.speechSynthesis?.cancel(); setSpeaking(false)

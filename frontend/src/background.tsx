@@ -34,10 +34,12 @@ export function getBackground(appearance: Appearance) {
   return landmarks.find(item => item.id === appearance.id) ?? landmarks[0]
 }
 export function backgroundStyle(background: ReturnType<typeof getBackground>) {
-  return background ? {
-    '--landmark-photo': 'url(' + JSON.stringify(background.url) + ')',
+  if (!background) return undefined
+  const resolved = typeof document !== 'undefined' ? new URL(background.url, document.baseURI).href : background.url
+  return {
+    '--landmark-photo': 'url(' + JSON.stringify(resolved) + ')',
     '--landmark-position': background.position,
-  } as CSSProperties : undefined
+  } as CSSProperties
 }
 
 async function loadCustom(file: File) {

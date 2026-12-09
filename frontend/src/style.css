@@ -441,3 +441,23 @@ footer span{margin:0 4px}
 .guided-footer{margin-top:11px}
 @media(max-width:1050px){.guided-grid{grid-template-columns:135px minmax(0,1fr)}.guided-preview{position:static;grid-column:2}}
 @media(max-width:650px){.guided-inputs,.guided-grid{grid-template-columns:1fr}.guided-steps{position:static;grid-template-columns:1fr 1fr}.guided-preview{grid-column:auto}.guided-text{max-height:none}.guided-field-title .button{min-width:max-content}}
+
+/* Web preview banner and interactive quick tour */
+.preview-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:13px 18px;margin-bottom:18px;border:1px solid #d5daf9;border-radius:14px;background:linear-gradient(120deg,rgba(237,240,255,.94),rgba(248,250,255,.92));backdrop-filter:blur(16px) saturate(140%);box-shadow:var(--glass-shadow)}
+.preview-banner-copy{display:flex;align-items:center;gap:10px;flex:1;min-width:min(320px,100%)}
+.preview-banner-copy p{font-size:13px;color:#333f66;line-height:1.55}
+.preview-badge{background:#454ad4;color:#fff;flex:none}
+.preview-banner-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tour-dialog{color:var(--ink);padding:23px 25px;border:1px solid #fff;border-radius:20px;background:rgba(248,250,255,.95);backdrop-filter:blur(28px) saturate(145%);box-shadow:0 28px 95px #17244766;width:min(880px,calc(100vw - 26px));max-height:calc(100dvh - 28px);overflow:auto}
+.tour-dialog::backdrop{background:#19223c69;backdrop-filter:blur(5px)}
+.tour-dialog .dialog-head h2{margin:6px 0 4px}
+.tour-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.tour-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:15px 16px;border:1px solid #e1e5f4;border-radius:13px;background:#fff;box-shadow:0 6px 20px -16px #1c2d5e66}
+.tour-card-top{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px}
+.tour-card h3{margin:2px 0 0;font-size:15px}
+.tour-card p{font-size:13px;line-height:1.6;flex:1}
+.tour-card .button{width:100%;margin-top:4px}
+.tour-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.tour-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+@media(max-width:820px){.tour-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tour-grid{grid-template-columns:1fr}.tour-dialog{padding:16px}.preview-banner-copy{flex-direction:column;align-items:flex-start}}

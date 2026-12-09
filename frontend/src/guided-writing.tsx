@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Lightbulb, PenLine, Plus, Sparkles } from 'lucide-react'
 import { api, tasks, wordCount, type Draft, type GuidedDraft, type GuidedLayout, type Settings } from './model'
+import { isPreviewMode } from './preview'
 import { Panel } from './reports'
 import { applyStarter, compose, fromWorkspace, insertExample, matchedStarter, recommendedLayout, sectionText, structures, type Field } from './writing-structures'
 
@@ -97,9 +98,16 @@ export function GuidedWriting({ draft, workspace, status, settings, busy, run, o
     if (hintField === part.id && !working) { clearHint(); return }
     setHintField(part.id); setOptions([]); setNotice('')
     if (!model) {
-      setHintType('本地提示')
+      setHintType(isPreviewMode() ? '预览示例提示' : '本地提示')
       const starter = matchedStarter(draft.slots[part.id] ?? '', part.starters)
-      setOptions(localExamples(draft.question, part.id, starter))
+      const builtIn = localExamples(draft.question, part.id, starter)
+      if (builtIn.length || !isPreviewMode()) {
+        setOptions(builtIn)
+        return
+      }
+      void api<{ options: Hint[] }>('/guided/hints', 'POST', {
+        layout: draft.layout, field: part.title, starter: starter ?? '', question: draft.question,
+      }).then(result => setOptions(result.options))
       return
     }
     if (!draft.question.trim()) {

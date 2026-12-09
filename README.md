@@ -1,8 +1,16 @@
 # IELTS Writing Lab · 雅思写作实验室
 
-[English](README.en.md) · [开发指南](docs/development.md)
+[English](README.en.md) · [在线网页预览（免下载）](https://wujiaqi2005love-byte.github.io/ielts-writing-lab/) · [开发指南](docs/development.md)
 
 把雅思题目和范文变成可练习的写作课。支持 Academic Task 1、General Training Task 1 和 Task 2。中文界面，学习资料和记录存于本机。
+
+## 在线网页预览（免下载）
+
+无需下载或配置环境，直接打开 **[在线预览体验版](https://wujiaqi2005love-byte.github.io/ielts-writing-lab/)** 即可在浏览器中查看软件怎么使用：
+
+- 内置「3 分钟功能导览」，一键跳转体验**范文精讲**、**七类结构写作模板**、**三种写作工作台模式**与**四维批改报告**。
+- 预置跨作文错题示例与新闻卡片，可直接试用**学习记忆**、**写作新闻素材库**和 **3D 实时昼夜世界新闻地球仪**（支持浏览器英语朗读）。
+- 网页预览完全在当前浏览器本地运行，无需填写 API Key；需要连接自有大模型、实时新闻源与本地 SQLite 长期存档时，请下载下方桌面版。
 
 ## Windows 下载版
 

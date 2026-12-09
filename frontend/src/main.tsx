@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, ArrowRight, ClipboardPaste, Image as ImageIcon, MapPin, BookOpen, ChartNoAxesColumn, Check, ChevronRight, Clock3, Download, FileImage, FlaskConical, Globe2, History, Layers3, House, Library, Menu, PenLine, Settings2, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ClipboardPaste, Compass, Image as ImageIcon, MapPin, BookOpen, ChartNoAxesColumn, ChevronRight, Clock3, Download, FileImage, FlaskConical, Globe2, History, Layers3, House, Library, Menu, PenLine, Settings2, Sparkles, X } from 'lucide-react'
 import { api, asImage, clock, defaults, draftKey, readLocal, readSettings, settingsKey, tasks, wordCount, type Draft, type GradeRecord, type HistoryItem, type LessonRecord, type Mode, type Report, type Settings, type Task, type Transcription } from './model'
+import { DEMO_QUESTION, isPreviewMode, resetPreviewData, sampleTranscription } from './preview'
+import { PreviewBanner, PreviewTourDialog, tourSeenKey, type TourStep } from './preview-tour'
 import { GradeView, List, Panel } from './reports'
 import { LessonView } from './lesson-report'
 import { BackgroundPicker, backgroundStyle, getBackground, readAppearance } from './background'
@@ -37,6 +39,7 @@ const durations = { academic1: 1200, general1: 1200, task2: 2400 }
 const imgTypes = ['image/png', 'image/jpeg', 'image/webp']
 
 function useDraft() {
+  const savedLabel = isPreviewMode() ? '已保存在浏览器（预览）' : '已保存到本机'
   const [draft, setDraft] = useState<Draft>(defaults)
   const [ready, setReady] = useState(false)
   const [status, setStatus] = useState('正在加载')
@@ -55,7 +58,7 @@ function useDraft() {
       if (pending.current === snapshot) {
         pending.current = null
         try { localStorage.removeItem(draftKey) } catch { /* Browser storage is optional. */ }
-        setStatus('已保存到本机')
+        setStatus(savedLabel)
       }
     } catch {
       setStatus(savedLocally.current ? '已暂存在浏览器 · 等待同步' : '保存失败 · 请保留此页面')
@@ -75,7 +78,7 @@ function useDraft() {
     } else {
       api<Draft | null>('/draft').then(data => {
         if (data) setDraft({ ...defaults, ...data })
-        setStatus('已保存到本机')
+        setStatus(savedLabel)
         setReady(true)
       }).catch(() => setStatus('草稿加载失败 · 刷新后重试'))
     }
@@ -116,7 +119,9 @@ function ImageInput({ label, files, onChange }: { label: string; files: File[]; 
 
 function App() {
   const { draft: d, update, ready, status } = useDraft()
+  const previewMode = isPreviewMode()
   const [page, setPage] = useState<Page>('home')
+  const [tourOpen, setTourOpen] = useState(() => previewMode && !readLocal<number>(tourSeenKey, 0))
   const [materialsTab, setMaterialsTab] = useState<MaterialsTab>('library')
   const [settingsTab, setSettingsTab] = useState<'providers' | 'usage'>('providers')
   const [appearance, setAppearance] = useState(readAppearance)
@@ -264,6 +269,45 @@ function App() {
     })
   }
 
+  function handleTour(step: TourStep) {
+    if (step === 'lesson') {
+      const target = history.find(item => item.kind === 'lesson')
+      if (target) { openRecord(target.id); return }
+      loadSample(false)
+      return
+    }
+    if (step === 'grade') {
+      const target = history.find(item => item.kind === 'grade')
+      if (target) { openRecord(target.id); return }
+      loadSample(true)
+      return
+    }
+    if (step === 'writing') { loadSample(true); return }
+    if (step === 'guided') {
+      const base = d.question.trim() ? d : { ...d, task: 'task2' as Task, question: DEMO_QUESTION }
+      patch({ task: base.task, question: base.question, guided: d.guided?.question ? d.guided : fromWorkspace(base) })
+      go('guided')
+      return
+    }
+    if (step === 'memory') { openMemory(); return }
+    if (step === 'materials') { go('materials'); setMaterialsTab('find'); return }
+    go('lab')
+  }
+
+  function resetPreview() {
+    if (!window.confirm('恢复初始预览示例并清空当前浏览器中新增的草稿和记录吗？')) return
+    void run('正在重置预览示例', async () => {
+      resetPreviewData()
+      current.current = defaults
+      update(defaults)
+      setLesson(null); setGrade(null); setMemory(null); setPreview(null)
+      setQuestionFiles([]); setReferenceFiles([])
+      await refresh()
+      go('home')
+      setMessage({ text: '已恢复初始预览示例数据。' })
+    })
+  }
+
   function downloadEssay() {
     const address = URL.createObjectURL(new Blob([d.essay], { type: 'text/plain;charset=utf-8' }))
     const a = document.createElement('a')
@@ -294,6 +338,7 @@ function App() {
   return <div className={'app study-theme' + (background ? ' with-landmark' : '')} style={backgroundStyle(background)}>
     {background && <div className="landmark-wash" aria-hidden="true"/>}
     {appearanceOpen && <BackgroundPicker appearance={appearance} onChange={setAppearance} onClose={() => setAppearanceOpen(false)}/>}
+    {tourOpen && <PreviewTourDialog onSelect={handleTour} onClose={() => setTourOpen(false)}/>}
     <aside className={navOpen ? 'sidebar open' : 'sidebar'}>
       <button className="brand" onClick={() => go('home')}><span className="brand-icon"><FlaskConical size={22}/></span>
         <span><strong>IELTS Writing Lab</strong><small>雅思写作实验室</small></span></button>
@@ -301,13 +346,14 @@ function App() {
         {navigation.map(({ id, title, icon: Icon }) => <button key={id} className={page === id ? 'active' : ''} aria-current={page === id ? 'page' : undefined} disabled={!!busy}
           onClick={() => id === 'errors' ? openMemory() : go(id)}><Icon size={19}/>{title}</button>)}
       </nav>
-      <div className="side-bottom"><span className="dot"/><span>本机学习空间</span><small>v0.1</small></div>
+      <div className="side-bottom"><span className="dot"/><span>{previewMode ? '网页在线预览' : '本机学习空间'}</span><small>v0.1</small></div>
     </aside>
     <div className="workspace">
       <header className="topbar"><div><button className="icon-button hamburger" onClick={() => setNavOpen(!navOpen)} aria-label="切换导航"><Menu/></button><span>{navigation.find(item => item.id === page)?.title}</span></div>
         <div className="topbar-controls"><button className="button appearance-trigger" onClick={() => setAppearanceOpen(true)}><ImageIcon size={17}/> 学习背景</button>
         <button className={'mode-pill ' + (d.demo ? 'demo' : '')} onClick={() => go('settings')} disabled={!!busy}><span className="dot"/>{d.demo ? '示例模式' : '自有模型'}</button></div></header>
       <main>
+        {previewMode && <PreviewBanner onOpenTour={() => setTourOpen(true)} onReset={resetPreview}/>}
         {!ready && <div className="notice" role="status">{status}</div>}
         {busy && <div className="notice working" role="status"><span className="spinner"/>{busy}</div>}
         {message && <div className={'notice ' + (message.error ? 'failure' : 'success')} role={message.error ? 'alert' : 'status'}>{message.text}
@@ -319,7 +365,8 @@ function App() {
             <div className="hero-copy"><h2>开始雅思写作练习</h2>
               <p>读懂题目、拆解范文，再写一篇自己的作文。</p>
               <div className="actions"><button className="button light" onClick={() => go('lesson')}>开始范文精讲 <ArrowRight size={17}/></button>
-                <button className="button glass" onClick={() => loadSample()}>载入示例素材</button></div></div>
+                <button className="button glass" onClick={() => loadSample()}>载入示例素材</button>
+                {previewMode && <button className="button glass" onClick={() => setTourOpen(true)}><Compass size={17}/> 怎么使用</button>}</div></div>
             {background && <button className="hero-location" title="更换学习背景" onClick={() => setAppearanceOpen(true)}><MapPin size={15}/>{background.title}{background.place && ' · ' + background.place}</button>}
           </section>
           <div className="metrics">
@@ -354,7 +401,8 @@ function App() {
               </div>
             </Panel>
             {showUploads && <Panel title="上传题目和范文截图">
-              {d.demo ? <div className="hint"><span>截图识别需要自有模型。</span><button className="text-button" onClick={() => go('settings')}>去模型设置</button></div> : <>
+              {d.demo ? <div className="hint"><span>截图识别需要自有模型。</span><button className="text-button" onClick={() => go('settings')}>去模型设置</button>
+                {previewMode && <button className="button secondary" onClick={() => { setPreview(sampleTranscription()); showLesson('review') }}>体验识别核对界面</button>}</div> : <>
                 <div className="split compact"><ImageInput label="题目截图（可多张）" files={questionFiles} onChange={setQuestionFiles}/>
                   <ImageInput label="范文截图（可多张）" files={referenceFiles} onChange={setReferenceFiles}/></div>
                 <div className="actions"><button className="button primary" disabled={!questionFiles.length && !referenceFiles.length}

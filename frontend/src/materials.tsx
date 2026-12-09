@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Bookmark, BookOpen, FolderOpen, Layers3, Library, Newspaper, Search, Sparkles, Tag } from 'lucide-react'
 import { api, tasks, type Settings, type Task } from './model'
+import { isPreviewMode } from './preview'
 import { Expand, Panel } from './reports'
 
 const categories = {
@@ -135,7 +136,7 @@ export function Materials({ initialTab, task, question, settings, demo, run, onS
   function useArticle(article: Article) {
     select(article)
     setCard(null)
-    if (!results || !model) return
+    if (!results || (!model && !isPreviewMode())) return
     setReadingId(article.id)
     void run('正在读取媒体原文并提炼素材', async () => {
       setCard(await api<Card>('/materials/analyze', 'POST', {

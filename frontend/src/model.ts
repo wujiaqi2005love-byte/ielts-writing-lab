@@ -1,3 +1,5 @@
+import { isPreviewMode, previewApi } from './preview'
+
 export type Task = 'academic1' | 'general1' | 'task2'
 export type Mode = 'study' | 'practice' | 'exam'
 export interface Source {
@@ -113,6 +115,7 @@ export function clock(seconds: number) {
 }
 
 export async function api<T>(route: string, method = 'GET', data?: unknown): Promise<T> {
+  if (isPreviewMode()) return previewApi<T>(route, method, data)
   let response: Response
   try {
     response = await fetch('/api' + route, {

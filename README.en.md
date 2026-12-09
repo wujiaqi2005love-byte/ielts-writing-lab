@@ -1,8 +1,16 @@
 # IELTS Writing Lab
 
-[简体中文](README.md) · [Development guide](docs/development.md)
+[简体中文](README.md) · [Live Web Preview](https://wujiaqi2005love-byte.github.io/ielts-writing-lab/) · [Development guide](docs/development.md)
 
 A local-first writing coach for Academic Task 1, General Training Task 1, and Task 2. The interface is in Simplified Chinese. English examples and source texts are preserved.
+
+## Live web preview (no download)
+
+Open the **[interactive web preview](https://wujiaqi2005love-byte.github.io/ielts-writing-lab/)** to explore how IELTS Writing Lab works right in your browser before downloading:
+
+- Walk through the built-in quick tour covering **Lesson Analysis**, **Guided Writing templates**, **Writing Studio**, and **4-criteria Grading Reports**.
+- Try **Learning Memory** (cross-essay recurring error tracking), the **Writing Materials Library**, and the **3D Day/Night World News Globe** with browser speech playback.
+- Everything in the preview runs client-side in your browser with sample data and no API key required. Download the desktop release below to connect your own model endpoints, live RSS feeds, and local SQLite persistence.
 
 ## Windows download
 

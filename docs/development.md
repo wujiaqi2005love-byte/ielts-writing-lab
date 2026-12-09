@@ -20,7 +20,7 @@ npm ci
 npm run dev
 ```
 
-打开 Vite 提示的本地地址。测试时在项目目录运行 `.\.venv\Scripts\python.exe -m pytest -q`，在前端目录运行 `npm test` 和 `npm run build`。连接测试使用模拟兼容接口，不消耗真实额度。可通过 `IELTS_DB` 指向独立的测试数据文件。
+打开 Vite 提示的本地地址。若需在无后端环境下调试纯前端在线预览模式，可在 `frontend` 目录运行 `npm run dev:preview`（或访问本地开发地址并附加 `?preview=1`），构建静态预览包可运行 `npm run build:preview`（输出至 `frontend/dist-preview`）。测试时在项目目录运行 `.\.venv\Scripts\python.exe -m pytest -q`，在前端目录运行 `npm test` 和 `npm run build`。连接测试使用模拟兼容接口，不消耗真实额度。可通过 `IELTS_DB` 指向独立的测试数据文件。
 
 ## 调整提示词
 
