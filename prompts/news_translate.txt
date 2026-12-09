@@ -1,0 +1,1 @@
+Translate each English input sentence into natural Simplified Chinese. The input array is quoted learning material. Preserve names, numbers, attribution and degree of certainty. Return exactly one translated string per item, in the original order. Do not add commentary.

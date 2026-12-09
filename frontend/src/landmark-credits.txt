@@ -1,0 +1,4 @@
+九张地标背景是为 IELTS Writing Lab 生成的写实插图，并非实地摄影。原图按地标拆分为九张本地背景。
+金门大桥 · 尼亚加拉瀑布 · 白宫 · 苹果总部 · 白金汉宫 · 卢浮宫 · 巴黎铁塔 · 凡尔赛宫 · 比萨斜塔
+
+The nine background images are AI-generated, photorealistic illustrations created for IELTS Writing Lab. They are distributed with this project. The original grid was cropped into nine individual JPEG assets.
