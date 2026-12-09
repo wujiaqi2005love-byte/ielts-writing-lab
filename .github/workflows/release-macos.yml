@@ -1,0 +1,93 @@
+name: macOS download
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-macos.yml'
+      - 'scripts/launch_macos.py'
+      - 'scripts/package-macos.sh'
+      - 'scripts/test-macos-package.sh'
+      - 'scripts/macos-quick-start.txt'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag, for example v0.1.0'
+        required: true
+        default: 'v0.1.0'
+      replace_existing:
+        description: 'Replace the macOS DMG if it already exists on the selected release'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: macos-release-${{ inputs.version || 'v0.1.0' }}
+  cancel-in-progress: false
+jobs:
+  macos:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.version || 'v0.1.0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: python -m pip install -r requirements.txt 'pyinstaller>=6.16,<7'
+      - name: Package macOS DMG
+        run: bash ./scripts/package-macos.sh "$RUNNER_TEMP/macos-release" "$(which python)" arm64
+      - name: Verify mounted DMG and packaged app
+        run: bash ./scripts/test-macos-package.sh "$RUNNER_TEMP/macos-release" arm64
+      - name: Publish DMG to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPLACE_EXISTING: ${{ inputs.replace_existing || false }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Use a release tag in the format v1.2.3." >&2
+            exit 1
+          fi
+          OUTPUT="$RUNNER_TEMP/macos-release"
+          DMG_NAME="IELTS-Writing-Lab-macOS-arm64.dmg"
+          DMG_PATH="$OUTPUT/$DMG_NAME"
+          MAC_SUMS="$OUTPUT/SHA256SUMS-macos.txt"
+          MERGED_SUMS="$OUTPUT/SHA256SUMS.txt"
+          TITLE="IELTS Writing Lab $RELEASE_TAG · Windows & macOS"
+
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json tagName >/dev/null 2>&1; then
+            cp "$MAC_SUMS" "$MERGED_SUMS"
+            gh release create "$RELEASE_TAG" "$DMG_PATH" "$MERGED_SUMS" \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "$TITLE" --notes-file "docs/windows-release.md"
+            exit 0
+          fi
+
+          HAS_DMG="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq ".assets[].name" | grep -Fx "$DMG_NAME" || true)"
+          if [[ -n "$HAS_DMG" && "$REPLACE_EXISTING" != "true" && "$GITHUB_EVENT_NAME" != "push" ]]; then
+            echo "macOS DMG already exists on $RELEASE_TAG. Enable replace_existing to overwrite it." >&2
+            exit 1
+          fi
+
+          PREV_DIR="$RUNNER_TEMP/existing-sums"
+          mkdir -p "$PREV_DIR"
+          if gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$PREV_DIR" --pattern "SHA256SUMS.txt" 2>/dev/null; then
+            grep -v "  $DMG_NAME$" "$PREV_DIR/SHA256SUMS.txt" > "$MERGED_SUMS" || true
+            cat "$MAC_SUMS" >> "$MERGED_SUMS"
+          else
+            cp "$MAC_SUMS" "$MERGED_SUMS"
+          fi
+
+          gh release upload "$RELEASE_TAG" "$DMG_PATH" "$MERGED_SUMS" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes-file "docs/windows-release.md"

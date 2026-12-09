@@ -12,9 +12,12 @@
 - 预置跨作文错题示例与新闻卡片，可直接试用**学习记忆**、**写作新闻素材库**和 **3D 实时昼夜世界新闻地球仪**（支持浏览器英语朗读）。
 - 网页预览完全在当前浏览器本地运行，无需填写 API Key；需要连接自有大模型、实时新闻源与本地 SQLite 长期存档时，请下载下方桌面版。
 
-## Windows 下载版
+## Windows 与 macOS 下载版
 
-从 [最新 Release](https://github.com/wujiaqi2005love-byte/ielts-writing-lab/releases/latest) 下载 Windows x64 ZIP，完整解压后双击 `IELTS-Writing-Lab.exe`。下载版已包含运行环境。
+从 [最新 Release](https://github.com/wujiaqi2005love-byte/ielts-writing-lab/releases/latest) 直接下载对应系统的安装包（均已内置运行环境，无需另外安装 Python 或 Node.js）：
+
+- **Windows x64**：下载 `IELTS-Writing-Lab-Windows-x64.zip`，完整解压后双击 `IELTS-Writing-Lab.exe`。
+- **macOS（Apple Silicon · M1/M2/M3/M4）**：下载 `IELTS-Writing-Lab-macOS-arm64.dmg`，打开后将 `IELTS Writing Lab.app` 拖入 `Applications（应用程序）` 文件夹运行。若首次打开提示「无法验证开发者」，可在「系统设置 → 隐私与安全性」底部点击「仍要打开」，或在终端执行 `xattr -cr "/Applications/IELTS Writing Lab.app"`。
 
 ## Windows 源码启动
 

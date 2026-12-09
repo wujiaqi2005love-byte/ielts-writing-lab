@@ -1,0 +1,31 @@
+IELTS Writing Lab · 雅思写作实验室
+
+macOS · Apple Silicon (M1 / M2 / M3 / M4)
+
+1. 将「IELTS Writing Lab.app」拖入「Applications（应用程序）」文件夹。
+2. 双击打开 IELTS Writing Lab，浏览器会自动打开学习工作台。
+3. 若 macOS 首次提示「无法验证开发者」：
+   - 打开「系统设置 → 隐私与安全性」，在底部点击「仍要打开」；
+   - 或在终端执行：xattr -cr "/Applications/IELTS Writing Lab.app"
+4. 使用期间请保留状态小窗，点击「停止并退出」（或按 Cmd+Q）即可关闭本地服务。
+5. 内置示例无需 API Key；连接自有模型与实时新闻需要联网。
+
+此版本已内置运行环境，无需另外安装 Python 或 Node.js。
+本地学习数据库默认位于：
+~/Library/Application Support/IELTS Writing Lab/lab.sqlite3
+模型密钥仅保存在当前浏览器页面内存中。
+
+macOS quick start
+1. Drag "IELTS Writing Lab.app" into your Applications folder.
+2. Open IELTS Writing Lab. Your browser will launch automatically.
+3. If macOS Gatekeeper blocks the first launch of this unsigned open-source app:
+   - Go to System Settings -> Privacy & Security -> click "Open Anyway", or
+   - Run: xattr -cr "/Applications/IELTS Writing Lab.app"
+4. Keep the status window open while studying. Click Quit or press Cmd+Q to stop.
+
+No separate Python or Node.js installation is needed.
+Data: ~/Library/Application Support/IELTS Writing Lab/lab.sqlite3
+
+Project: https://github.com/wujiaqi2005love-byte/ielts-writing-lab
+Day/night globe textures: NASA Visible Earth, distributed by three-globe.
+Brand icon assets: LobeHub (see LICENSE-LobeHub.txt).

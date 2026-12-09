@@ -64,7 +64,7 @@ export function PreviewBanner({ onOpenTour, onReset }: { onOpenTour: () => void;
     <div className="preview-banner-actions">
       <button className="button secondary" onClick={onOpenTour}><Compass size={16}/> 怎么使用 · 功能导览</button>
       <button className="button secondary" onClick={onReset}><RotateCcw size={15}/> 重置示例</button>
-      <a className="button primary" href={RELEASE_URL} target="_blank" rel="noreferrer"><Download size={16}/> 下载 Windows 版</a>
+      <a className="button primary" href={RELEASE_URL} target="_blank" rel="noreferrer"><Download size={16}/> 下载桌面版（Win / Mac）</a>
     </div>
   </section>
 }

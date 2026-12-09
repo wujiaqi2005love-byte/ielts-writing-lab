@@ -12,9 +12,12 @@ Open the **[interactive web preview](https://wujiaqi2005love-byte.github.io/ielt
 - Try **Learning Memory** (cross-essay recurring error tracking), the **Writing Materials Library**, and the **3D Day/Night World News Globe** with browser speech playback.
 - Everything in the preview runs client-side in your browser with sample data and no API key required. Download the desktop release below to connect your own model endpoints, live RSS feeds, and local SQLite persistence.
 
-## Windows download
+## Windows & macOS downloads
 
-Download the Windows x64 ZIP from the [latest release](https://github.com/wujiaqi2005love-byte/ielts-writing-lab/releases/latest). Extract the full folder and double-click `IELTS-Writing-Lab.exe`. The download already includes the runtime.
+Download the ready-to-run package for your platform from the [latest release](https://github.com/wujiaqi2005love-byte/ielts-writing-lab/releases/latest) (runtime included; no Python or Node.js installation needed):
+
+- **Windows x64**: Download `IELTS-Writing-Lab-Windows-x64.zip`, extract the full folder, and double-click `IELTS-Writing-Lab.exe`.
+- **macOS (Apple Silicon · M1/M2/M3/M4)**: Download `IELTS-Writing-Lab-macOS-arm64.dmg`, drag `IELTS Writing Lab.app` to `Applications`, and launch it. On first launch, if Gatekeeper blocks the unsigned app, click **Open Anyway** in **System Settings → Privacy & Security** (or run `xattr -cr "/Applications/IELTS Writing Lab.app"`).
 
 ## Run from source on Windows
 
