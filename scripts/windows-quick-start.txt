@@ -1,0 +1,25 @@
+IELTS Writing Lab · 雅思写作实验室
+
+Windows 10 / 11 · x64
+
+1. 解压整个 ZIP，保留解压目录中的 _internal 文件夹。
+2. 双击 IELTS-Writing-Lab.exe，浏览器会自动打开。
+3. 保持启动窗口开启。结束时，在启动窗口按 Ctrl+C。
+4. 首次可直接体验示例。模型服务和实时新闻需要联网。
+
+此版本无需另外安装 Python 或 Node.js。学习数据库默认位于
+%LOCALAPPDATA%\IELTS Writing Lab\lab.sqlite3
+模型密钥只保存在浏览器页面内存中。
+
+Windows quick start
+1. Extract the entire ZIP and keep the _internal folder beside the executable.
+2. Double-click IELTS-Writing-Lab.exe. It opens the app in your browser.
+3. Keep the launcher window open. Press Ctrl+C there to stop.
+4. The demo works without an API key. Models and live news require a connection.
+
+No separate Python or Node.js installation is needed.
+Data: %LOCALAPPDATA%\IELTS Writing Lab\lab.sqlite3
+
+Project: https://github.com/wujiaqi2005love-byte/ielts-writing-lab
+Day/night globe textures: NASA Visible Earth, distributed by three-globe.
+Brand icon assets: LobeHub (see LICENSE-LobeHub.txt).

@@ -4,7 +4,11 @@
 
 A local-first writing coach for Academic Task 1, General Training Task 1, and Task 2. The interface is in Simplified Chinese. English examples and source texts are preserved.
 
-## Run on Windows
+## Windows download
+
+Download the Windows x64 ZIP from the [latest release](https://github.com/wujiaqi2005love-byte/ielts-writing-lab/releases/latest). Extract the full folder and double-click `IELTS-Writing-Lab.exe`. The download already includes the runtime.
+
+## Run from source on Windows
 
 Install [Python 3.11+](https://www.python.org/downloads/) and [Node.js 24 LTS](https://nodejs.org/), then double-click `Start.bat`. The first build downloads dependencies. Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and leave the launch window open. Press Ctrl+C to stop. Use `Start.bat -Port 8766` to select another port.
 

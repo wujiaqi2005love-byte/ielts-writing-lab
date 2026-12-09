@@ -4,7 +4,11 @@
 
 把雅思题目和范文变成可练习的写作课。支持 Academic Task 1、General Training Task 1 和 Task 2。中文界面，学习资料和记录存于本机。
 
-## Windows 启动
+## Windows 下载版
+
+从 [最新 Release](https://github.com/wujiaqi2005love-byte/ielts-writing-lab/releases/latest) 下载 Windows x64 ZIP，完整解压后双击 `IELTS-Writing-Lab.exe`。下载版已包含运行环境。
+
+## Windows 源码启动
 
 1. 安装 [Python 3.11+](https://www.python.org/downloads/) 和 [Node.js 24 LTS](https://nodejs.org/) 并加入 PATH。
 2. 双击 `Start.bat`。首次运行需要联网安装依赖。
