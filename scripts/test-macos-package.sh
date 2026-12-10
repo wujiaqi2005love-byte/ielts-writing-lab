@@ -108,6 +108,8 @@ assert db_path.is_file(), "Expected SQLite database file to be created"
 with urllib.request.urlopen(f"{base}/openapi.json", timeout=5) as r:
     schema = json.loads(r.read().decode("utf-8"))
 assert "/api/guided/hints" in schema.get("paths", {}), "Guided writing route missing"
+assert "/api/practice/passage" in schema["paths"], "Listening practice route missing"
+assert "/api/vocabulary" in schema["paths"], "Vocabulary route missing"
 
 prompts = list(app_copy.rglob("guided_writing.txt"))
 assert prompts, "Bundled prompts/guided_writing.txt missing inside .app"

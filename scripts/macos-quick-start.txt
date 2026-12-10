@@ -3,11 +3,11 @@ IELTS Writing Lab · 雅思写作实验室
 macOS · Apple Silicon (M1 / M2 / M3 / M4)
 
 1. 将「IELTS Writing Lab.app」拖入「Applications（应用程序）」文件夹。
-2. 双击打开 IELTS Writing Lab，浏览器会自动打开学习工作台。
+2. 双击打开 IELTS Writing Lab，学习工作台会在独立窗口打开。
 3. 若 macOS 首次提示「无法验证开发者」：
    - 打开「系统设置 → 隐私与安全性」，在底部点击「仍要打开」；
    - 或在终端执行：xattr -cr "/Applications/IELTS Writing Lab.app"
-4. 使用期间请保留状态小窗，点击「停止并退出」（或按 Cmd+Q）即可关闭本地服务。
+4. 关闭应用窗口或按 Cmd+Q 即可退出。
 5. 内置示例无需 API Key；连接自有模型与实时新闻需要联网。
 
 此版本已内置运行环境，无需另外安装 Python 或 Node.js。
@@ -17,11 +17,11 @@ macOS · Apple Silicon (M1 / M2 / M3 / M4)
 
 macOS quick start
 1. Drag "IELTS Writing Lab.app" into your Applications folder.
-2. Open IELTS Writing Lab. Your browser will launch automatically.
+2. Open IELTS Writing Lab. The app opens in its own window.
 3. If macOS Gatekeeper blocks the first launch of this unsigned open-source app:
    - Go to System Settings -> Privacy & Security -> click "Open Anyway", or
    - Run: xattr -cr "/Applications/IELTS Writing Lab.app"
-4. Keep the status window open while studying. Click Quit or press Cmd+Q to stop.
+4. Close the window or press Cmd+Q to quit.
 
 No separate Python or Node.js installation is needed.
 Data: ~/Library/Application Support/IELTS Writing Lab/lab.sqlite3

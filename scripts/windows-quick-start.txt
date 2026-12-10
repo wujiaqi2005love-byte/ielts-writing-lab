@@ -3,8 +3,8 @@ IELTS Writing Lab · 雅思写作实验室
 Windows 10 / 11 · x64
 
 1. 解压整个 ZIP，保留解压目录中的 _internal 文件夹。
-2. 双击 IELTS-Writing-Lab.exe，浏览器会自动打开。
-3. 保持启动窗口开启。结束时，在启动窗口按 Ctrl+C。
+2. 双击 IELTS-Writing-Lab.exe，学习工作台会在独立窗口打开。若缺少运行环境，请安装 Microsoft Edge WebView2 Runtime。
+3. 关闭应用窗口即可退出。
 4. 首次可直接体验示例。模型服务和实时新闻需要联网。
 
 此版本无需另外安装 Python 或 Node.js。学习数据库默认位于
@@ -13,8 +13,8 @@ Windows 10 / 11 · x64
 
 Windows quick start
 1. Extract the entire ZIP and keep the _internal folder beside the executable.
-2. Double-click IELTS-Writing-Lab.exe. It opens the app in your browser.
-3. Keep the launcher window open. Press Ctrl+C there to stop.
+2. Double-click IELTS-Writing-Lab.exe. The app opens in its own window. Microsoft Edge WebView2 Runtime is required.
+3. Close the application window to quit.
 4. The demo works without an API key. Models and live news require a connection.
 
 No separate Python or Node.js installation is needed.

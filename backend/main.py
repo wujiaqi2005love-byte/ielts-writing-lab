@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse, FileResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
-from . import ai, demo, guided, materials, memory, news, speech, storage, usage
+from . import ai, demo, guided, materials, memory, news, practice, speech, storage, usage
 from .schemas import Draft, Grade, GradeInput, Lesson, LessonInput, ModelConfig, ModelConnection, Recognize, Transcription
 
 DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
@@ -50,6 +50,31 @@ async def validation_error(request, exc):
 @app.get("/api/health")
 def health():
     return {"status": "ok", "app": "ielts-writing-lab"}
+
+
+@app.post("/api/practice/passage")
+async def practice_passage(payload: practice.PassageRequest):
+    return await practice.find_passage(payload)
+
+
+@app.post("/api/practice/speech")
+async def practice_speech(payload: practice.LocalSpeech):
+    return await practice.local_speech(payload)
+
+
+@app.get("/api/vocabulary")
+def list_vocabulary():
+    return practice.list_words()
+
+
+@app.post("/api/vocabulary")
+def add_vocabulary(payload: practice.NewWord):
+    return practice.add_word(payload)
+
+
+@app.post("/api/vocabulary/{word_id}/review")
+def review_vocabulary(word_id: int, payload: practice.Review):
+    return practice.review_word(word_id, payload)
 
 
 @app.get("/api/draft")

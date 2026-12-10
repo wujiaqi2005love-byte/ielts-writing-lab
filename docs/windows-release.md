@@ -4,16 +4,20 @@
 
 ---
 
+### v0.1.1 更新
+
+Windows 和 macOS 下载版均使用独立窗口。加入 A2–C1 分级听写与中译英、新闻练习、全局生词库与到期提醒，以及 25 分钟专注和 5 分钟休息的番茄钟。
+
 ### 下载 Windows x64 版
 
-点击下方资产 **IELTS-Writing-Lab-Windows-x64.zip** 下载。解压整个压缩包，双击 **IELTS-Writing-Lab.exe**，浏览器会自动打开学习工作台，无需另外安装 Python 或 Node.js。关闭时在启动窗口按 Ctrl+C。学习数据库默认保存在 `%LOCALAPPDATA%\IELTS Writing Lab`。
+点击下方资产 **IELTS-Writing-Lab-Windows-x64.zip** 下载。解压整个压缩包，双击 **IELTS-Writing-Lab.exe**，学习工作台会在独立窗口打开。使用 Microsoft Edge WebView2 Runtime，无需另外安装 Python 或 Node.js。关闭应用窗口即可退出。学习数据库默认保存在 `%LOCALAPPDATA%\IELTS Writing Lab`。
 
 ### 下载 macOS 版（Apple Silicon DMG）
 
 点击下方资产 **IELTS-Writing-Lab-macOS-arm64.dmg**（适用于 M1 / M2 / M3 / M4 芯片 Mac）下载。双击挂载 DMG，将 **IELTS Writing Lab.app** 拖入 **Applications（应用程序）** 文件夹后打开，无需安装 Python 或 Node.js。
 
 - 首次打开若 macOS 提示「无法验证开发者」，请前往 **系统设置 → 隐私与安全性** 点击底部的 **仍要打开**（或在终端运行 `xattr -cr "/Applications/IELTS Writing Lab.app"`）。
-- 使用期间保留状态小窗，点击 **停止并退出** 或按 `Cmd+Q` 即可停止本地服务。学习数据库默认保存在 `~/Library/Application Support/IELTS Writing Lab`。
+- 关闭应用窗口或按 `Cmd+Q` 即可退出。学习数据库默认保存在 `~/Library/Application Support/IELTS Writing Lab`。
 
 ---
 

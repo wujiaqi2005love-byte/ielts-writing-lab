@@ -35,6 +35,10 @@ In Settings, browse or search the provider directory, enter your API key, and fe
 
 OpenAI, DeepSeek, Kimi, Xiaomi MiMo, OpenRouter, Ollama, LM Studio, and custom OpenAI-compatible endpoints are available as configuration options. Image input requires an endpoint and model that accept Chat Completions image parts. Native Anthropic, Gemini, and Azure-specific API formats are outside this MVP.
 
+## Listening practice, vocabulary and focus timer
+
+The desktop packages open in their own window. Windows requires Microsoft Edge WebView2 Runtime, and macOS uses the system WebKit. Practice A2–C1 dictation and Chinese-to-English translation with levelled samples or passages adapted from live news using your text model. Save selected words from any page to the shared vocabulary and review them at spaced intervals. Use the top-bar timer for 25-minute focus and 5-minute break sessions.
+
 ## Study appearance
 
 Change the writing goal on the home page or in a writing form. It is autosaved with the draft. The Study Background control offers nine AI-generated landmark illustrations, a plain background, and a local JPG, PNG, or WebP upload. The image is resized and saved in the current browser without being sent to an API.

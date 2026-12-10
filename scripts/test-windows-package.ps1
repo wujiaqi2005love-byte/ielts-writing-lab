@@ -48,7 +48,10 @@ try {
     if (!$schema.paths.'/api/guided/hints'.post -or !(Test-Path -LiteralPath $prompt -PathType Leaf)) {
         throw 'The packaged guided writing feature is missing.'
     }
-    Write-Host 'Verified extracted executable, frontend, guided writing, demo lesson, SQLite and ZIP checksum.'
+    if (!$schema.paths.'/api/practice/passage'.post -or !$schema.paths.'/api/vocabulary'.get) {
+        throw 'The packaged study tools are missing.'
+    }
+    Write-Host 'Verified extracted executable, frontend, guided writing, study tools, demo lesson, SQLite and ZIP checksum.'
 } finally {
     if (!$process.HasExited) { Stop-Process -Id $process.Id }
 }

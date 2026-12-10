@@ -26,6 +26,14 @@ def initialize():
     with connection() as db:
         db.executescript("""
             PRAGMA journal_mode=WAL;
+            CREATE TABLE IF NOT EXISTS vocabulary (
+                id INTEGER PRIMARY KEY,
+                word TEXT NOT NULL UNIQUE,
+                context TEXT NOT NULL,
+                meaning TEXT NOT NULL,
+                step INTEGER NOT NULL DEFAULT 0,
+                due TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS draft (
                 id INTEGER PRIMARY KEY CHECK (id = 1),
                 payload TEXT NOT NULL

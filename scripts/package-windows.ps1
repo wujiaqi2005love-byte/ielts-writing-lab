@@ -19,7 +19,7 @@ try {
     $stage = Join-Path $output 'stage'
     New-Item -Path $output -ItemType Directory -Force | Out-Null
 
-    & $Python -m PyInstaller --noconfirm --onedir --name $name --paths $root `
+    & $Python -m PyInstaller --noconfirm --onedir --hide-console hide-early --name $name --paths $root `
         --workpath (Join-Path $cache 'work') --specpath $cache --distpath $stage `
         --add-data "$(Join-Path $root 'frontend/dist'):frontend/dist" --add-data "$(Join-Path $root 'prompts'):prompts" `
         'scripts/launch_windows.py'

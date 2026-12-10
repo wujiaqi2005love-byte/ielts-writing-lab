@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, ArrowRight, ClipboardPaste, Compass, Image as ImageIcon, MapPin, BookOpen, ChartNoAxesColumn, ChevronRight, Clock3, Download, FileImage, FlaskConical, Globe2, History, Layers3, House, Library, Menu, PenLine, Settings2, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ClipboardPaste, Compass, Image as ImageIcon, MapPin, BookOpen, ChartNoAxesColumn, ChevronRight, Clock3, Download, FileImage, FlaskConical, Globe2, Headphones, BookPlus, History, Layers3, House, Library, Menu, PenLine, Settings2, Sparkles, X } from 'lucide-react'
 import { api, asImage, clock, defaults, draftKey, readLocal, readSettings, settingsKey, tasks, wordCount, type Draft, type GradeRecord, type HistoryItem, type LessonRecord, type Mode, type Report, type Settings, type Task, type Transcription } from './model'
 import { DEMO_QUESTION, isPreviewMode, resetPreviewData, sampleTranscription } from './preview'
 import { PreviewBanner, PreviewTourDialog, tourSeenKey, type TourStep } from './preview-tour'
@@ -14,6 +14,8 @@ import { Materials, type MaterialsTab } from './materials'
 import { GuidedWriting } from './guided-writing'
 import { fromWorkspace } from './writing-structures'
 import { MemoryView, type MemoryProfile } from './memory'
+import { ListeningPractice } from './practice'
+import { Pomodoro, useVocabulary, Vocabulary, WordSelection } from './study-tools'
 import './style.css'
 
 const NewsLab = lazy(() => import('./news-lab'))
@@ -23,6 +25,8 @@ const navigation = [
   { id: 'lesson', title: '范文精讲', icon: BookOpen },
   { id: 'writing', title: '写作工作台', icon: PenLine },
   { id: 'guided', title: '结构写作', icon: Layers3 },
+  { id: 'listening', title: '听写与中译英', icon: Headphones },
+  { id: 'vocabulary', title: '生词库', icon: BookPlus },
   { id: 'grade', title: '批改报告', icon: ChartNoAxesColumn },
   { id: 'history', title: '学习记录', icon: History },
   { id: 'errors', title: '学习记忆', icon: Library },
@@ -118,6 +122,7 @@ function ImageInput({ label, files, onChange }: { label: string; files: File[]; 
 }
 
 function App() {
+  const vocabulary = useVocabulary()
   const { draft: d, update, ready, status } = useDraft()
   const previewMode = isPreviewMode()
   const [page, setPage] = useState<Page>('home')
@@ -344,13 +349,13 @@ function App() {
         <span><strong>IELTS Writing Lab</strong><small>雅思写作实验室</small></span></button>
       <nav aria-label="主导航">
         {navigation.map(({ id, title, icon: Icon }) => <button key={id} className={page === id ? 'active' : ''} aria-current={page === id ? 'page' : undefined} disabled={!!busy}
-          onClick={() => id === 'errors' ? openMemory() : go(id)}><Icon size={19}/>{title}</button>)}
+          onClick={() => id === 'errors' ? openMemory() : go(id)}><Icon size={19}/>{title}{id === 'vocabulary' && vocabulary.dueCount > 0 && <span className="study-due" aria-label={vocabulary.dueCount + ' 个待复习'}>{vocabulary.dueCount}</span>}</button>)}
       </nav>
       <div className="side-bottom"><span className="dot"/><span>{previewMode ? '网页在线预览' : '本机学习空间'}</span><small>v0.1</small></div>
     </aside>
     <div className="workspace">
       <header className="topbar"><div><button className="icon-button hamburger" onClick={() => setNavOpen(!navOpen)} aria-label="切换导航"><Menu/></button><span>{navigation.find(item => item.id === page)?.title}</span></div>
-        <div className="topbar-controls"><button className="button appearance-trigger" onClick={() => setAppearanceOpen(true)}><ImageIcon size={17}/> 学习背景</button>
+        <div className="topbar-controls"><Pomodoro/><button className="button appearance-trigger" onClick={() => setAppearanceOpen(true)}><ImageIcon size={17}/> 学习背景</button>
         <button className={'mode-pill ' + (d.demo ? 'demo' : '')} onClick={() => go('settings')} disabled={!!busy}><span className="dot"/>{d.demo ? '示例模式' : '自有模型'}</button></div></header>
       <main>
         {previewMode && <PreviewBanner onOpenTour={() => setTourOpen(true)} onReset={resetPreview}/>}
@@ -365,6 +370,7 @@ function App() {
             <div className="hero-copy"><h2>开始雅思写作练习</h2>
               <p>读懂题目、拆解范文，再写一篇自己的作文。</p>
               <div className="actions"><button className="button light" onClick={() => go('lesson')}>开始范文精讲 <ArrowRight size={17}/></button>
+                <button className="button glass" onClick={() => go('listening')}><Headphones size={17}/> 开始听写</button>
                 <button className="button glass" onClick={() => loadSample()}>载入示例素材</button>
                 {previewMode && <button className="button glass" onClick={() => setTourOpen(true)}><Compass size={17}/> 怎么使用</button>}</div></div>
             {background && <button className="hero-location" title="更换学习背景" onClick={() => setAppearanceOpen(true)}><MapPin size={15}/>{background.title}{background.place && ' · ' + background.place}</button>}
@@ -477,6 +483,8 @@ function App() {
             </Panel>
           </div>
         </>}
+        {page === 'listening' && <ListeningPractice target={d.target} settings={settings} save={vocabulary.save}/>}
+        {page === 'vocabulary' && <Vocabulary library={vocabulary}/>}
         {page === 'grade' && <><Title page="批改报告" subtitle="查看四项估分、原文证据和下一步练习。"><button className="button secondary" onClick={() => go('writing')}>返回写作</button></Title>
           {grade ? <GradeView key={grade.id} record={grade}/> : <div className="panel empty"><ChartNoAxesColumn size={26}/><p>提交作文后，报告会显示在这里。</p><button className="button primary" onClick={() => loadSample(true)}>体验示例批改</button></div>}</>}
         {page === 'history' && <><Title page="学习记录" subtitle="打开过往的精讲与批改，查看当时提交的原文。"/><Panel title="全部报告">{recordRows(history)}</Panel></>}
@@ -513,6 +521,8 @@ function App() {
         <footer>IELTS Writing Lab <span>·</span> 独立写作训练工具</footer>
       </main>
     </div>
+    <WordSelection save={vocabulary.save} page={page}/>
+    {!!vocabulary.notice && <div className="study-toast" role="status">{vocabulary.notice}</div>}
   </div>
 }
 
